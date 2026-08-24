@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/countries-human-economic-model/report.schema.json",
+  "title": "Countries Human-Economic Model report",
+  "type": "object",
+  "required": ["schema_version", "model_version", "generated_at", "as_of", "mode", "methodology", "countries", "comparison", "warnings", "source_health"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "model_version": {"type": "string"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "as_of": {"type": "string", "format": "date"},
+    "mode": {
+      "type": "object",
+      "required": ["offline", "central_bank_only", "seed_fallback"],
+      "properties": {
+        "offline": {"type": "boolean"},
+        "central_bank_only": {"type": "boolean"},
+        "seed_fallback": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "methodology": {"type": "object"},
+    "reproducibility": {"type": "object"},
+    "countries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["metadata", "observations", "features", "concepts", "categories", "regimes", "relationships", "evidence_summary", "data_quality", "sources", "warnings"],
+        "properties": {
+          "metadata": {"type": "object", "required": ["key", "name", "currency", "central_bank"]},
+          "observations": {"type": "object"},
+          "features": {"type": "object"},
+          "concepts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["id", "label", "score", "measurement_class", "evidence_status", "confidence", "coverage", "drivers", "limitations"],
+              "properties": {
+                "score": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+                "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+                "coverage": {"type": "number", "minimum": 0, "maximum": 1}
+              }
+            }
+          },
+          "data_quality": {"type": "object"},
+          "warnings": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "comparison": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "source_health": {"type": "array"}
+  },
+  "additionalProperties": false
+}

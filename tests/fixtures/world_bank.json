@@ -1,0 +1,9 @@
+[
+  {"page": 1, "pages": 1, "per_page": 4, "total": 4, "lastupdated": "2026-08-20"},
+  [
+    {"date": "2025", "value": null},
+    {"date": "2024", "value": 2.75},
+    {"date": "2023", "value": "3.10"},
+    {"date": "bad", "value": "not-a-number"}
+  ]
+]

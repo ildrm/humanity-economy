@@ -1,0 +1,1 @@
+python3 human_economic_dashboard.py --no-web --output report.json --html report.html

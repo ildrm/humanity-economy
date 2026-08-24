@@ -1,0 +1,15 @@
+{
+  "us": {
+    "headline_inflation_yoy": {
+      "value": 3.4,
+      "unit": "percent_yoy",
+      "period": "2026-07",
+      "release_date": "2026-08-12",
+      "frequency": "monthly",
+      "source": "Manually verified official release",
+      "source_url": "https://www.bls.gov/cpi/",
+      "source_type": "national_official_statistical",
+      "base_confidence": 0.98
+    }
+  }
+}

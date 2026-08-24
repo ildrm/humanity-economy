@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Countries Human-Economic Model</title>
+  <style>__STYLES__</style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to report</a>
+  <header class="hero">
+    <nav aria-label="Report navigation"><a href="#overview">Overview</a><a href="#comparison">Comparison</a><a href="#profiles">Profiles</a><a href="#methodology">Methodology</a></nav>
+    <div class="hero-grid">
+      <div><p class="eyebrow">RESEARCH REPORT · __MODE__</p><h1>Human economies,<br><em>measured carefully.</em></h1>
+      <p class="lede">A provenance-first view of pressure, prosperity, labour, distribution, basic needs, finance, and institutional economic proxies. Missing evidence stays missing.</p></div>
+      <div class="hero-meta" aria-label="Report metadata"><div><small>Analysis date</small><b>__AS_OF__</b></div><div><small>Countries</small><b>__COUNTRY_COUNT__</b></div><div><small>Model</small><b>v__MODEL_VERSION__</b></div><div><small>Schema</small><b>v__SCHEMA_VERSION__</b></div></div>
+    </div>
+    <div class="warning-banner"><b>Interpretation boundary</b><span>Justice and oppression outputs are transparent normative proxies. Famine risk is not a famine declaration. No result establishes causality or political intent.</span></div>
+  </header>
+  <main id="main">
+    <section id="overview" class="panel overview"><div class="section-title"><div><p class="eyebrow">01 · OVERVIEW</p><h2>Country evidence at a glance</h2></div>
+      <label>Focus country<select id="countryFilter"><option value="all">All countries</option>__COUNTRY_OPTIONS__</select></label></div>
+      <div class="country-list">__COUNTRY_CHIPS__</div>
+    </section>
+    <section id="comparison" class="panel"><div class="section-title"><div><p class="eyebrow">02 · COMPARISON</p><h2>Human-economic heatmap</h2></div><p>Scores share a 0–100 presentation scale, but source quality and structural comparability still matter.</p></div>
+      <div class="table-wrap">__HEATMAP__</div>
+      <div class="rankings"><h2>Confidence-gated rankings</h2>__RANKINGS__</div>
+    </section>
+    <section id="profiles" class="profiles"><div class="section-title panel-heading"><div><p class="eyebrow">03 · COUNTRY PROFILES</p><h2>Evidence, scores, and decompositions</h2></div><p>Every contribution below comes from the actual baseline calculation.</p></div>__COUNTRY_SECTIONS__</section>
+    <section id="methodology" class="panel methodology"><div class="section-title"><div><p class="eyebrow">04 · METHODOLOGY</p><h2>What the numbers mean</h2></div></div>
+      <div class="method-grid"><article><b>Direct evidence</b><p>Inflation, growth, unemployment, and other observed quantities remain in native units. They are never relabelled as moral performance scores.</p></article><article><b>Composite scoring</b><p>Each available input is standardized, transformed, directed, and weighted. Effective weights are renormalized only after minimum evidence and coverage gates pass.</p></article><article><b>Confidence</b><p>Coverage, authority, freshness, frequency, agreement, method strength, and historical depth inform confidence. Confidence never secretly changes the economic score.</p></article><article><b>Uncertainty</b><p>Displayed p05–p95 ranges vary weights and observation error under deterministic simulation. They are sensitivity intervals, not statistical confidence intervals.</p></article><article><b>As-of semantics</b><p>Release, period, and retrieval dates remain distinct. Data not provably visible by the analysis date are excluded to prevent look-ahead bias.</p></article><article><b>Causal limits</b><p>Declared graph links are theory pathways. Correlation tools describe co-movement only. The system makes no causal or partisan finding.</p></article></div>
+      <h3>Declared relationship graph</h3>
+      __RELATIONSHIP_GRAPH__
+      <details open><summary>Global limitations</summary><ul><li>Seed data are deterministic offline fixtures and never presented as live.</li><li>Currently revised sources are not point-in-time vintages unless explicitly marked.</li><li>Cross-country definitions, informal economies, monetary regimes, and data quality differ.</li><li>Normative proxy weights are transparent expert priors, not universal moral facts.</li><li>Risk scores are uncalibrated unless a separately documented calibration study exists.</li></ul></details>
+    </section>
+  </main>
+  <footer><span>Generated __GENERATED_AT__</span><span>Countries Human-Economic Model · Research use</span></footer>
+  <script type="application/json" id="reportData">__EMBEDDED_JSON__</script>
+  <script>__SCRIPT__</script>
+</body>
+</html>
