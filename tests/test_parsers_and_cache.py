@@ -11,6 +11,7 @@ from countries_human_economic_model.infrastructure.parsing import (
     csv_rows,
     finite_number,
     latest_world_bank_values,
+    world_bank_series_values,
 )
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -20,6 +21,14 @@ class ParserFixtureTests(unittest.TestCase):
     def test_world_bank_fixture_skips_null_and_bad_values(self) -> None:
         payload = json.loads((FIXTURES / "world_bank.json").read_text(encoding="utf-8"))
         self.assertEqual(latest_world_bank_values(payload=payload), [("2024", 2.75), ("2023", 3.1)])
+        self.assertEqual(
+            world_bank_series_values(payload=payload),
+            {"FP.CPI.TOTL.ZG": [("2024", 2.75), ("2023", 3.1)]},
+        )
+
+    def test_world_bank_no_data_response_is_empty_not_malformed(self) -> None:
+        payload = [{"page": 0, "total": 0}, None]
+        self.assertEqual(world_bank_series_values(payload=payload), {})
 
     def test_csv_fixtures_are_bounded_and_parseable(self) -> None:
         ecb = csv_rows(text=(FIXTURES / "ecb_policy.csv").read_text(encoding="utf-8"))

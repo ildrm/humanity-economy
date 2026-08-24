@@ -8,7 +8,7 @@
 | ECB Data Portal | Supranational central bank | Deposit facility rate | SDMX REST, CSV | Daily/event | `EcbPolicyAdapter` | Shared euro-area policy, not a national rate; release timestamp absent in data response. |
 | Bank of Canada Valet | National central bank | Overnight-rate target | Valet JSON | Daily/event | `BankOfCanadaAdapter` | Series V39079; release timestamp absent in observation response. |
 | Banco Central do Brasil SGS | National central bank | Selic target | SGS JSON | Daily/event | `BrazilSgsAdapter` | Series 432; release timestamp absent in observation response. |
-| World Bank WDI | International official auxiliary | Inflation, GDP growth, money, unemployment, participation, youth unemployment, Gini, private credit, government debt, current account | Indicators API v2, JSON | Annual | `WorldBankAdapter` | Auxiliary and lower-frequency; often modeled/revised; no observation release timestamp. |
+| World Bank WDI, WGI, FAO, Global Findex, and PIP series | International official auxiliary | Macro/labour series; Gini and societal poverty; severe food insecurity and undernourishment; financial access; private credit, bank NPLs, market capitalization, debt, fiscal/current-account balances; governance; FX depreciation; reserves/GDP | Indicators API v2, batched JSON | Annual / survey wave | `WorldBankAdapter` | Auxiliary and lower-frequency; many observations are modeled, surveyed, or revised; release timestamps are unavailable. FX depreciation and reserves/GDP are transparently derived from official component series. |
 | Manual verified JSON | Manual verified | Any registered feature | Local strict JSON | User-declared | Application boundary | Requires provenance metadata for auditability; central-bank-only eligibility requires central-bank source type. |
 | Documented seed fixtures | Seed | Core monetary/activity observations | Package constants | Snapshot | Country provider | Deterministic offline fallback, explicitly penalized and never called live. |
 
@@ -40,7 +40,10 @@ HTTP uses HTTPS, retry/backoff, 10 MB bounds, an official-host allowlist, cache 
 ## Definition cautions
 
 - CPI/HICP/CPIF/PCE target definitions are not interchangeable. The observation unit/source and target note expose the distinction.
-- WDI unemployment is an ILO modeled estimate and may differ from national releases.
-- Money aggregates, credit, debt, poverty, and Gini definitions vary and may be revised.
+- WDI unemployment and labour participation are ILO modeled estimates and may differ from national releases.
+- The poverty feature uses the World Bank societal poverty line, not a country's national poverty definition.
+- Severe food insecurity and undernourishment are separate FAO measures. Both are mandatory for the famine-risk concept; one measure alone cannot produce that score.
+- World Governance Indicators are perception-based composite estimates and are evidence inputs, not direct measures of institutional quality.
+- Money aggregates, credit, debt, poverty, distribution, and governance series differ in definition and may be revised.
 - Euro-area national central banks observe national conditions while the ECB sets common monetary policy.
 - No API response is assigned an invented release date. Retrieval timestamps are preserved separately.

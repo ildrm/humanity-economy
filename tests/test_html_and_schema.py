@@ -72,6 +72,10 @@ class HtmlAndSchemaTests(unittest.TestCase):
         self.assertIsNotNone(page.select_one(".sensitivity"))
         self.assertIn("@media(max-width:420px)", document)
         self.assertIn("@media print", document)
+        self.assertIn("size:A4 landscape", document)
+        self.assertIn("print-color-adjust:exact", document)
+        self.assertIn("beforeprint", document)
+        self.assertIsNotNone(page.select_one(".evidence-appendix .print-only"))
         self.assertIn("aria-label", document)
 
     def test_historical_scores_render_as_inline_svg(self) -> None:

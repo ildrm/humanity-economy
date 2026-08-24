@@ -233,6 +233,7 @@ FEATURES = {
             label="Gini coefficient",
             neutral=32.0,
             scale=10.0,
+            frequency=Frequency.IRREGULAR,
             unit="index",
             valid_min=0.0,
             valid_max=100.0,
@@ -249,6 +250,7 @@ FEATURES = {
             label="Top 10% income share",
             neutral=35.0,
             scale=12.0,
+            frequency=Frequency.IRREGULAR,
             unit="percent",
         ),
         _feature(
@@ -260,10 +262,15 @@ FEATURES = {
         ),
         _feature(
             feature_id="poverty_rate",
-            label="Poverty rate",
+            label="Societal poverty rate",
             neutral=8.0,
             scale=12.0,
+            frequency=Frequency.IRREGULAR,
             unit="percent_population",
+            description=(
+                "Population below the World Bank societal poverty line; comparable across "
+                "countries but distinct from national poverty definitions."
+            ),
         ),
         _feature(
             feature_id="food_price_index",
@@ -274,7 +281,7 @@ FEATURES = {
         ),
         _feature(
             feature_id="food_insecurity",
-            label="Food insecurity",
+            label="Severe food insecurity",
             neutral=8.0,
             scale=15.0,
             unit="percent_population",
@@ -340,6 +347,7 @@ FEATURES = {
             label="Financial access",
             neutral=70.0,
             scale=25.0,
+            frequency=Frequency.IRREGULAR,
             unit="percent_adults",
         ),
         _feature(

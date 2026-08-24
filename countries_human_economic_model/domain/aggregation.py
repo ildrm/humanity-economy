@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 from collections.abc import Mapping, Sequence
 
 from countries_human_economic_model.domain.confidence import (
@@ -20,7 +21,6 @@ from countries_human_economic_model.domain.entities import (
 from countries_human_economic_model.domain.features import FEATURES
 from countries_human_economic_model.domain.normalization import (
     distance_from_target,
-    robust_zscore,
     transform_signal,
 )
 from countries_human_economic_model.domain.uncertainty import (
@@ -62,13 +62,24 @@ def insufficient_result(
     coverage: float,
     available: int,
     missing_required: Sequence[str],
+    missing_inputs: Sequence[str],
 ) -> ConceptResult:
     detail = (
         f"Needed at least {definition.minimum_evidence} usable inputs and {definition.minimum_coverage:.0%} "
         f"coverage; found {available} and {coverage:.0%}."
     )
     if missing_required:
-        detail += " Missing mandatory evidence: " + ", ".join(missing_required) + "."
+        detail += (
+            " Missing mandatory evidence: "
+            + ", ".join(FEATURES[metric].label for metric in missing_required)
+            + "."
+        )
+    if missing_inputs:
+        detail += (
+            " Missing usable inputs: "
+            + ", ".join(FEATURES[metric].label for metric in missing_inputs)
+            + "."
+        )
     return ConceptResult(
         id=definition.id,
         label=definition.label,
@@ -111,9 +122,18 @@ def estimate_concept(
     missing_required = [
         metric for metric in definition.required_features if metric not in available
     ]
+    missing_inputs = [metric for metric in inputs if metric not in available]
     if (
         len(available) < definition.minimum_evidence
-        or coverage < definition.minimum_coverage
+        or (
+            coverage < definition.minimum_coverage
+            and not math.isclose(
+                coverage,
+                definition.minimum_coverage,
+                rel_tol=0.0,
+                abs_tol=1e-12,
+            )
+        )
         or missing_required
     ):
         return insufficient_result(
@@ -121,6 +141,7 @@ def estimate_concept(
             coverage=coverage,
             available=len(available),
             missing_required=missing_required,
+            missing_inputs=missing_inputs,
         )
 
     if definition.measurement_class is MeasurementClass.DIRECT:
@@ -152,18 +173,11 @@ def estimate_concept(
     signals: list[float] = []
     weights: list[float] = []
     confidences: list[float] = []
+    normalization_note = "versioned feature-reference distance"
     for metric, observation in available.items():
         feature = FEATURES[metric]
-        history_values = [item.value for item in histories.get(metric, ())]
-        if len(history_values) >= 5:
-            z_value = robust_zscore(value=observation.value, reference=history_values)
-            normalization_note = "robust historical z-score"
-        else:
-            target = target_overrides.get(metric, feature.neutral)
-            z_value = distance_from_target(
-                value=observation.value, target=target, scale=feature.scale
-            )
-            normalization_note = "versioned feature-reference distance"
+        target = target_overrides.get(metric, feature.neutral)
+        z_value = distance_from_target(value=observation.value, target=target, scale=feature.scale)
         concept_input = inputs[metric]
         signal = transform_signal(z_value=z_value, transform=concept_input.transform)
         directed = signal * concept_input.direction

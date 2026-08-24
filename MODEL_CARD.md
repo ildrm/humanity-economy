@@ -2,7 +2,7 @@
 
 ## Model
 
-Countries Human-Economic Model 1.0.0; methodology 1.0.0; weight registry `1.0.0-theory-prior`.
+Countries Human-Economic Model 1.0.1; methodology 1.0.1; weight registry `1.0.0-theory-prior`.
 
 ## Intended use
 

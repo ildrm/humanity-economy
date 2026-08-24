@@ -29,19 +29,21 @@ Central-bank-only mode admits source types explicitly marked central bank or mon
 
 Available reusable methods are ordinary z-score, robust z-score, percentile, min-max, winsorized z-score, distance from target, and ratio to threshold.
 
-With at least five historical observations, the baseline prefers:
-
-```text
-z = (x - median) / (1.4826 × MAD)
-```
-
-If MAD is zero, the robust z-score is zero. With insufficient history, each feature uses a versioned neutral reference (t_i) and scale (s_i > 0):
+Composite scores use each feature's versioned neutral reference (t_i) and scale (s_i > 0):
 
 ```text
 z_i = (x_i - t_i) / s_i
 ```
 
-Country inflation targets override the generic inflation reference where formally encoded. There is no universal 2% target. Standardized values are bounded using:
+This preserves absolute direction and cross-country comparability: a lower absolute poverty, food-insecurity, or institutional-risk input cannot receive a worse composite contribution merely because it rose relative to that country's own past. Country inflation targets override the generic inflation reference where formally encoded; there is no universal 2% target.
+
+Historical context remains a separate descriptive perspective. With at least five observations, the report calculates a within-country robust z-score:
+
+```text
+z_history = (x - median) / (1.4826 × MAD)
+```
+
+If MAD is zero, the historical robust z-score is zero. It is shown alongside the historical percentile but is not substituted into a level/risk composite. Standardized composite inputs are bounded using:
 
 ```text
 b_i = tanh(z_i / 2)
@@ -49,7 +51,7 @@ b_i = tanh(z_i / 2)
 
 Transforms can retain the signed value, select only positive/negative excursions, take absolute target distance, square with sign, or saturate more quickly. This supports thresholds, asymmetric downside risk, target distance, and U-shaped stress without pretending all relations are linear.
 
-Reports keep two perspectives distinct: within-country robust z-score/historical percentile, and contemporaneous cross-country percentile. Neither is silently substituted for the other.
+Reports keep three perspectives distinct: the reference-normalized composite contribution, within-country robust z-score/historical percentile, and contemporaneous cross-country percentile. None is silently substituted for another.
 
 ## 5. Transparent baseline aggregation
 
@@ -63,7 +65,7 @@ score = clamp(50 + Σ contribution_i, 0, 100)
 
 Contributions in the report therefore add exactly to `score - 50` apart from display rounding. Coverage is `Σ_available w / Σ_all w`. Missing inputs are absent, not zeros. A composite cannot be calculated from one weak convenience proxy when its evidence gate demands more.
 
-Weight types are `theory_based` or `expert_prior` in version 1.0.0. None are claimed to be empirically calibrated. Research users can change the registry, but a material change must advance the weight/methodology version.
+Weight types are `theory_based` or `expert_prior` in version 1.0.1. None are claimed to be empirically calibrated. Research users can change the registry, but a material change must advance the weight/methodology version.
 
 ## 6. Confidence and data quality
 
@@ -129,9 +131,9 @@ Advanced models must not be forced onto insufficient samples. Their training per
 
 ## 10. Relationships, validation, and calibration
 
-The relationship layer supplies Pearson and lead/lag correlations with explicitly non-causal language. Declared theoretical pathways are labelled separately from empirical associations. A valid causal claim would require an independently designed identification strategy, which is not part of version 1.0.0.
+The relationship layer supplies Pearson and lead/lag correlations with explicitly non-causal language. Declared theoretical pathways are labelled separately from empirical associations. A valid causal claim would require an independently designed identification strategy, which is not part of version 1.0.1.
 
-Classification metrics (precision, recall, ROC-AUC, Brier, false-positive rate) are available only for risk concepts with defensible binary outcomes. Version 1.0.0 risk scores are labelled uncalibrated diagnostics; they are not probabilities. Revised-data historical tests must never be described as genuine real-time backtests.
+Classification metrics (precision, recall, ROC-AUC, Brier, false-positive rate) are available only for risk concepts with defensible binary outcomes. Version 1.0.1 risk scores are labelled uncalibrated diagnostics; they are not probabilities. Revised-data historical tests must never be described as genuine real-time backtests.
 
 ## 11. Versioning and reproducibility
 

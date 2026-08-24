@@ -22,6 +22,31 @@ def estimate(*, concept_id: str, values: dict[str, float]):
     )
 
 
+def estimate_with_histories(
+    *,
+    concept_id: str,
+    values: dict[str, float],
+    historical_values: dict[str, tuple[float, ...]],
+):
+    observations = {key: observation(metric_id=key, value=value) for key, value in values.items()}
+    histories = {
+        key: tuple(
+            observation(metric_id=key, value=value, period=str(2010 + index))
+            for index, value in enumerate(history)
+        )
+        for key, history in historical_values.items()
+    }
+    return estimate_concept(
+        definition=CONCEPTS[concept_id],
+        observations=observations,
+        histories=histories,
+        target_overrides={},
+        as_of=AS_OF,
+        random_seed=42,
+        sensitivity_iterations=100,
+    )
+
+
 class ScientificSafeguardTests(unittest.TestCase):
     def test_direct_value_stays_native_and_has_no_score(self) -> None:
         result = estimate(concept_id="inflation", values={"headline_inflation_yoy": 3.4})
@@ -33,6 +58,21 @@ class ScientificSafeguardTests(unittest.TestCase):
         result = estimate(concept_id="economic_pressure", values={})
         self.assertIsNone(result.score)
         self.assertEqual(result.evidence_status, EvidenceStatus.INSUFFICIENT_EVIDENCE)
+        self.assertIn("Missing usable inputs", result.interpretation)
+
+    def test_exact_coverage_boundary_is_not_lost_to_float_rounding(self) -> None:
+        result = estimate(
+            concept_id="labour_vulnerability",
+            values={"unemployment_rate": 7.0, "labour_force_participation": 62.0},
+        )
+        self.assertAlmostEqual(result.coverage, 0.45)
+        self.assertIsNotNone(result.score)
+        self.assertNotEqual(result.evidence_status, EvidenceStatus.INSUFFICIENT_EVIDENCE)
+
+    def test_single_indicator_does_not_bypass_composite_gate(self) -> None:
+        result = estimate(concept_id="inflation_pressure", values={"headline_inflation_yoy": 8.0})
+        self.assertIsNone(result.score)
+        self.assertEqual(result.evidence_status, EvidenceStatus.INSUFFICIENT_EVIDENCE)
 
     def test_famine_cannot_be_inferred_from_inflation(self) -> None:
         result = estimate(
@@ -40,7 +80,7 @@ class ScientificSafeguardTests(unittest.TestCase):
             values={"food_price_index": 100.0, "food_import_dependency": 90.0},
         )
         self.assertIsNone(result.score)
-        self.assertIn("food_insecurity", result.interpretation)
+        self.assertIn("Severe food insecurity", result.interpretation)
 
     def test_famine_requires_strong_food_evidence(self) -> None:
         result = estimate(
@@ -53,6 +93,26 @@ class ScientificSafeguardTests(unittest.TestCase):
         )
         self.assertIsNotNone(result.score)
         self.assertEqual(result.measurement_class, MeasurementClass.RISK_ESTIMATE)
+
+    def test_absolute_famine_inputs_are_not_inverted_by_country_history(self) -> None:
+        low_absolute = estimate_with_histories(
+            concept_id="famine_risk",
+            values={"food_insecurity": 2.7, "prevalence_of_undernourishment": 2.5},
+            historical_values={
+                "food_insecurity": (1.0, 1.2, 1.4, 1.6, 2.7),
+                "prevalence_of_undernourishment": (2.0, 2.1, 2.2, 2.3, 2.5),
+            },
+        )
+        high_absolute = estimate_with_histories(
+            concept_id="famine_risk",
+            values={"food_insecurity": 20.0, "prevalence_of_undernourishment": 10.0},
+            historical_values={
+                "food_insecurity": (35.0, 31.0, 27.0, 23.0, 20.0),
+                "prevalence_of_undernourishment": (18.0, 16.0, 14.0, 12.0, 10.0),
+            },
+        )
+        self.assertGreater(high_absolute.score, low_absolute.score)
+        self.assertIn("feature-reference distance", high_absolute.method)
 
     def test_normative_and_structural_labels_are_safe(self) -> None:
         self.assertEqual(

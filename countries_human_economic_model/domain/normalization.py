@@ -81,7 +81,7 @@ def transform_signal(*, z_value: float, transform: str) -> float:
     if transform == "positive_only":
         return max(0.0, bounded)
     if transform == "negative_only":
-        return max(0.0, -bounded)
+        return min(0.0, bounded)
     if transform == "absolute":
         return abs(bounded)
     if transform == "squared":

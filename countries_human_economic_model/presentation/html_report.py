@@ -92,7 +92,9 @@ def _trend_chart(*, history: Sequence[Mapping[str, Any]], label: str) -> str:
         <figcaption><span>{first_date}</span><span>{last_date}</span></figcaption></figure>"""
 
 
-def _concept_card(*, result: Mapping[str, Any], history: Sequence[Mapping[str, Any]]) -> str:
+def _concept_card(
+    *, result: Mapping[str, Any], history: Sequence[Mapping[str, Any]], country_name: str
+) -> str:
     score = result.get("score")
     score_number = float(score) if score is not None else None
     if result.get("value") is not None:
@@ -118,7 +120,7 @@ def _concept_card(*, result: Mapping[str, Any], history: Sequence[Mapping[str, A
         else "Sensitivity interval unavailable"
     )
     return f"""
-    <article class="concept-card tone-{_tone(score=score_number)}">
+    <article class="concept-card tone-{_tone(score=score_number)}" data-country-name="{_escape(value=country_name)}">
       <div class="concept-head"><div><p>{_escape(value=result["category"])}</p><h3>{_escape(value=result["label"])}</h3></div>
       <span class="badge">{_escape(value=result["measurement_class"])}</span></div>
       {visual}
@@ -178,6 +180,7 @@ def _country_section(*, report: Mapping[str, Any], selected_concepts: Sequence[s
         _concept_card(
             result=report["concepts"][concept_id],
             history=report.get("historical", {}).get(concept_id, []),
+            country_name=str(metadata["name"]),
         )
         for concept_id in selected_concepts
         if concept_id in report.get("concepts", {})
@@ -198,11 +201,13 @@ def _country_section(*, report: Mapping[str, Any], selected_concepts: Sequence[s
         <div><small>Historical depth</small><b>{report.get("evidence_summary", {}).get("history_depth", 0)}</b><span>Maximum observations per feature</span></div>
       </div>
       <div class="concept-grid">{concept_cards}</div>
+      <div class="evidence-appendix">
+      <h3 class="print-only">{_escape(value=metadata["name"])} · evidence appendix</h3>
       <div class="details-grid">
         <details><summary>Observation evidence</summary><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Value</th><th>Period</th><th>Frequency</th><th>Released</th><th>Confidence</th></tr></thead><tbody>{_observation_table(report=report)}</tbody></table></div></details>
         <details><summary>Source provenance</summary><div class="table-wrap"><table><thead><tr><th>Source</th><th>Tier</th><th>Type</th></tr></thead><tbody>{_source_table(report=report)}</tbody></table></div></details>
         <details><summary>Warnings and limitations</summary><ul class="warning-list">{warnings or "<li>No country-specific warnings.</li>"}</ul></details>
-      </div>
+      </div></div>
     </section>"""
 
 

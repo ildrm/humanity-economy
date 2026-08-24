@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "countries-human-economic-model"
-version = "1.0.0"
+version = "1.0.1"
 description = "Explainable, provenance-first human-economic evidence and concept modelling across countries."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -49,4 +49,3 @@ addopts = "-ra"
 [tool.coverage.run]
 branch = true
 source = ["countries_human_economic_model"]
-

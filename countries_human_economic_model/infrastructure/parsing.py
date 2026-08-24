@@ -32,15 +32,28 @@ def csv_rows(*, text: str, maximum_rows: int = 100_000) -> list[dict[str, str]]:
     return rows
 
 
-def latest_world_bank_values(*, payload: Any) -> list[tuple[str, float]]:
-    if not isinstance(payload, list) or len(payload) < 2 or not isinstance(payload[1], list):
+def world_bank_series_values(*, payload: Any) -> dict[str, list[tuple[str, float]]]:
+    if not isinstance(payload, list) or len(payload) < 2:
         raise ValueError("Malformed World Bank response")
-    result: list[tuple[str, float]] = []
+    if payload[1] is None:
+        return {}
+    if not isinstance(payload[1], list):
+        raise ValueError("Malformed World Bank response")
+    result: dict[str, list[tuple[str, float]]] = {}
     for item in payload[1]:
         if not isinstance(item, dict) or item.get("value") is None:
             continue
         try:
-            result.append((str(item["date"]), finite_number(raw=item["value"], field_name="value")))
+            indicator = item.get("indicator", {})
+            indicator_id = str(indicator.get("id", "")) if isinstance(indicator, dict) else ""
+            result.setdefault(indicator_id, []).append(
+                (str(item["date"]), finite_number(raw=item["value"], field_name="value"))
+            )
         except (KeyError, ValueError):
             continue
     return result
+
+
+def latest_world_bank_values(*, payload: Any) -> list[tuple[str, float]]:
+    grouped = world_bank_series_values(payload=payload)
+    return [item for values in grouped.values() for item in values]

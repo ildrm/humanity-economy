@@ -13,6 +13,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--height", type=int, default=844)
     parser.add_argument("--screenshot")
     parser.add_argument("--selector")
+    parser.add_argument("--pdf")
     return parser.parse_args()
 
 
@@ -57,6 +58,14 @@ def main() -> None:
             page.locator(args.selector).scroll_into_view_if_needed()
         if args.screenshot:
             page.screenshot(path=args.screenshot)
+        if args.pdf:
+            page.pdf(
+                path=args.pdf,
+                landscape=True,
+                print_background=True,
+                prefer_css_page_size=True,
+                display_header_footer=False,
+            )
         browser.close()
     print(json.dumps(metrics, indent=2))
 

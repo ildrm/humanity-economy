@@ -74,9 +74,15 @@ Implemented structured live integrations:
 - ECB Data Portal SDMX-CSV for the shared deposit-facility rate;
 - Bank of Canada Valet for the overnight-rate target;
 - Banco Central do Brasil SGS for the Selic target;
-- World Bank Indicators API for comparable official international auxiliary series.
+- World Bank Indicators API for batched WDI/WGI retrieval, including comparable macro/labour data, societal poverty, FAO food-security measures, Global Findex access, financial-system indicators, and governance estimates.
 
 Other countries retain central-bank metadata and documented official policy-rate seed evidence while the live national parser is unavailable. This limitation is reported, never filled with fabricated live data. See [DATA_SOURCES.md](DATA_SOURCES.md).
+
+### Evidence coverage
+
+The model only resolves an insufficient result when the configured minimum inputs, weighted coverage, and any concept-specific mandatory inputs are all present. A refreshed 18-country run on 2026-08-25 reduced `INSUFFICIENT_EVIDENCE` country-concept cells from 1,037 to 559 (46.1%) by adding traceable official evidence; no generic gate was lowered.
+
+The remaining gaps are concentrated in concepts for which the current providers do not expose comparable inputs, especially household debt service and housing burden, wealth concentration, real-wage and cost-of-living pressure, labour underutilization/precarity, energy poverty, market concentration, and savings capacity. They remain explicit rather than being filled with unrelated proxies. Run with web access to refresh international evidence; `--no-web` uses valid cache entries and documented core seeds, so a new clean offline installation will intentionally show more gaps until its cache is populated or verified manual data is supplied.
 
 ## Manual input
 
@@ -116,7 +122,7 @@ Every calculated composite exposes raw inputs, standardized signals, direction, 
 
 - Terminal: major concepts, native direct values/scores, confidence, evidence status, regime, data quality, and warnings.
 - JSON: stable schema `1.0.0`; the formal schema is in [schemas/report.schema.json](schemas/report.schema.json).
-- HTML: all CSS, JavaScript, SVG, and report data embedded in one file. It includes KPI cards, gauges, heatmap, confidence-gated rankings, decompositions, provenance, methodology, accessibility labels, mobile breakpoints, and print styles.
+- HTML: all CSS, JavaScript, SVG, and report data embedded in one file. It includes KPI cards, gauges, heatmap, confidence-gated rankings, decompositions, provenance, methodology, accessibility labels, and mobile breakpoints. Its dedicated A4 landscape print layout preserves colors and backgrounds, expands evidence appendices, repeats useful table headers, controls page breaks, and adds page-numbered footers for high-quality PDF export.
 
 ## Architecture
 

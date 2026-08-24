@@ -32,7 +32,7 @@ from countries_human_economic_model.domain.normalization import percentile, robu
 from countries_human_economic_model.domain.regimes import classify_regime
 from countries_human_economic_model.domain.relationships import DECLARED_RELATIONSHIPS
 
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "1.0.1"
 SCHEMA_VERSION = "1.0.0"
 
 

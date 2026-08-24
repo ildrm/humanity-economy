@@ -10,7 +10,7 @@ from countries_human_economic_model.domain.entities import (
 )
 from countries_human_economic_model.domain.features import FEATURES
 
-METHODOLOGY_VERSION = "1.0.0"
+METHODOLOGY_VERSION = "1.0.1"
 WEIGHT_VERSION = "1.0.0-theory-prior"
 
 
@@ -46,7 +46,7 @@ def _definition(
         optional_features=tuple(item for item in feature_ids if item not in required_features),
         minimum_evidence=minimum_evidence,
         minimum_coverage=minimum_coverage,
-        normalization_method="feature_reference_distance; robust_zscore when history permits",
+        normalization_method="versioned feature-reference distance",
         aggregation_method="renormalized weighted arithmetic mean on bounded signals",
         inputs=tuple(
             ConceptInput(
@@ -621,7 +621,7 @@ CONCEPTS = {
         ),
         _direct(
             concept_id="food_insecurity",
-            label="Food Insecurity",
+            label="Severe Food Insecurity",
             category=B,
             feature_id="food_insecurity",
         ),

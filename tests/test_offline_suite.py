@@ -78,7 +78,7 @@ class OfflineSuiteTests(unittest.TestCase):
         self.assertEqual(reports["us"]["concepts"]["inflation"]["value"], 3.4)
         self.assertEqual(reports["jp"]["concepts"]["economic_growth"]["value"], 0.6)
         self.assertAlmostEqual(
-            reports["de"]["concepts"]["stagflation_risk"]["score"], 48.33, places=2
+            reports["de"]["concepts"]["stagflation_risk"]["score"], 56.98, places=2
         )
 
     def test_central_bank_only_reduces_evidence_honestly(self) -> None:

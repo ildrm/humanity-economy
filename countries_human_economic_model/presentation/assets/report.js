@@ -18,4 +18,16 @@
       applyFilter();
     });
   });
+  const disclosureState = new WeakMap();
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll("details").forEach((details) => {
+      disclosureState.set(details, details.open);
+      details.open = true;
+    });
+  });
+  window.addEventListener("afterprint", () => {
+    document.querySelectorAll("details").forEach((details) => {
+      details.open = disclosureState.get(details) ?? details.open;
+    });
+  });
 })();
